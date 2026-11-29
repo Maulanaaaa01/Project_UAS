@@ -67,3 +67,101 @@ function main(): void {
         }
     }
 }
+// Fitur Create
+
+// ==================================================
+// 2. FUNGSI VALIDASI
+// ==================================================
+
+// Memeriksa apakah jumlah pengeluaran merupakan angka positif yang valid.
+function validasiJumlah(input: string): boolean {
+    const angka: number = Number(input);
+
+    if (input.trim() === "" || !Number.isFinite(angka)) {
+        return false;
+    }
+
+    if (angka <= 0 || angka > 1000000000) {
+        return false;
+    }
+
+    return true;
+}
+
+// Memeriksa apakah ID merupakan bilangan bulat positif.
+function validasiID(input: string): boolean {
+    const angka: number = Number(input);
+
+    if (input.trim() === "" || !Number.isFinite(angka)) {
+        return false;
+    }
+
+    if (angka <= 0 || angka % 1 !== 0) {
+        return false;
+    }
+
+    return true;
+}
+
+// Meminta input nama atau kategori sampai pengguna memasukkan teks yang valid.
+function mintaTeks(pesan: string): string {
+    let hasil: string = "";
+
+    while (hasil.trim() === "") {
+        hasil = readlineSync.question(pesan);
+
+        if (hasil.trim() === "") {
+            console.log("Input tidak boleh kosong!");
+        }
+    }
+
+    return hasil.trim();
+}
+
+// Meminta input jumlah sampai pengguna memasukkan angka yang valid.
+function mintaJumlah(pesan: string): number {
+    let input: string = "";
+
+    while (!validasiJumlah(input)) {
+        input = readlineSync.question(pesan);
+
+        if (!validasiJumlah(input)) {
+            console.log("Jumlah harus berupa angka positif yang valid!");
+        }
+    }
+
+    return Number(input);
+}
+
+// Menambahkan dat pengeluaran baru  ke dalam array.
+function tambahPengeluaran(): void {
+    console.log("\n===== TAMBAH PENGELUARAN =====");
+
+    const nama : string = mintaTeks("Nama pengeluaran: ");
+    const jenis : string = mintaTeks("Kategori        : ");
+    const jml : number = Number(mintaJumlah("Jumlah        : Rp"))
+    ;
+
+    // Membuat ID baru berdasarkan ID terbesar yang tersedia.
+    let idBaru: number = 1;
+
+    for (const pengeluaran of daftarPengeluaran) {
+        if (pengeluaran.ID >= idBaru) {
+            idBaru = pengeluaran.ID + 1;
+        }
+    }
+
+    // Membentuk objek pengeluaran baru.
+    const pengeluaranBaru: Pengeluaran = {
+        ID: idBaru,
+        Nama: nama,
+        Jenis: jenis,
+        Jml: jml
+    };
+
+    //Menyimpan objek ke dalam array.
+    daftarPengeluaran.push(pengeluaranBaru);
+
+    console.log("\nPengeluaran berhasil ditambahkan!");
+    console.log(`ID Pengeluaran : ${idBaru}`);
+}
