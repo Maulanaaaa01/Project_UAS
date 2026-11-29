@@ -10,7 +10,13 @@ interface Pengeluaran {
 }
 
 // ARRAY PENYIMPANAN
-let daftarPengeluaran: Pengeluaran[] = [];
+let daftarPengeluaran: Pengeluaran[] = [
+    { ID: 1, Nama: "Makan Siang", Jenis: "Makanan", Jml: 15000 },
+    { ID: 2, Nama: "Bensin Motor", Jenis: "Transportasi", Jml: 20000 },
+    { ID: 3, Nama: "Buku Kuliah", Jenis: "Pendidikan", Jml: 45000 },
+    { ID: 4, Nama: "Kopi", Jenis: "Makanan", Jml: 12000 },
+    { ID: 5, Nama: "Pulsa", Jenis: "Kebutuhan", Jml: 25000 }
+];
 
 // MENU UTAMA
 function main(): void {
