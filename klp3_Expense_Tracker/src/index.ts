@@ -41,13 +41,13 @@ function main(): void {
 
         switch (Number(pilihan)) {
             case 1:
-                console.log("Tambah Pengeluaran")
+                tambahPengeluaran();
                 break;
             case 2:
-                console.log("Lihat Pengeluaran")                   
+                lihatPengeluaran();                 
                 break;
             case 3:
-                console.log("Ubah Pengeluaran")                                 
+                ubahPengeluaran();                              
                 break;
             case 4:               
                 console.log("Hapus Pengeluaran")                                 
@@ -204,7 +204,8 @@ function formatRupiah(angka: number): string {
     return "Rp" + angka.toLocaleString("id-ID");
 }
 
-// Fitur Create
+// 5.Fitur Create
+
 // Menambahkan data pengeluaran baru  ke dalam array.
 function tambahPengeluaran(): void {
     console.log("\n===== TAMBAH PENGELUARAN =====");
@@ -239,6 +240,33 @@ function tambahPengeluaran(): void {
 }
 
 
+// 6. FITUR READ
+
+// Menampilkan seluruh data pengeluaran.
+function lihatPengeluaran(): void {
+    console.log("\n===== DAFTAR PENGELUARAN =====");
+
+    // Memeriksa apakah array masih kosong.
+    if (daftarPengeluaran.length === 0) {
+        console.log("Belum ada data pengeluaran!");
+        return;
+    }
+
+    // Menampilkan data menggunakan perulangan for...of.
+    console.log("-----------------------------------------------");
+    console.log("ID\tNama\t\tKategori\tJumlah");
+    console.log("-----------------------------------------------");
+
+    for (const pengeluaran of daftarPengeluaran) {
+        console.log(
+            `${pengeluaran.ID}\t${pengeluaran.Nama}\t\t${pengeluaran.Jenis}\t\t${formatRupiah(pengeluaran.Jml)}`
+        );
+    }
+
+    console.log("-----------------------------------------------");
+    console.log(`Jumlah transaksi: ${daftarPengeluaran.length}`);
+}
+
 function detailPengeluaran(): void {
     console.log("\n===== DETAIL PENGELUARAN =====");
 
@@ -267,4 +295,86 @@ function detailPengeluaran(): void {
     console.log(`Nama     : ${pengeluaran.Nama}`);
     console.log(`Kategori : ${pengeluaran.Jenis}`);
     console.log(`Jumlah   : ${formatRupiah(pengeluaran.Jml)}`);
+}
+
+
+// 7. FITUR UPDATE
+
+// Mengubah data pengeluaran berdasarkan ID.
+// Pengguna dapat menekan Enter untuk mempertahankan nilai lama.
+function ubahPengeluaran(): void {
+    console.log("\n===== UBAH PENGELUARAN =====");
+
+    if (daftarPengeluaran.length === 0) {
+        console.log("Belum ada data pengeluaran!");
+        return;
+    }
+
+    lihatPengeluaran();
+
+    const inputID: string = readlineSync.question("\nMasukkan ID yang ingin diubah: ");
+
+    if (!validasiID(inputID)) {
+        console.log("ID tidak valid!");
+        return;
+    }
+
+    const pengeluaran: Pengeluaran | undefined =
+        cariByID(Number(inputID));
+
+    if (pengeluaran === undefined) {
+        console.log("Data dengan ID tersebut tidak ditemukan!");
+        return;
+    }
+
+    // Menampilkan data lama sebelum perubahan.
+    console.log("\nData saat ini:");
+    console.log(`Nama     : ${pengeluaran.Nama}`);
+    console.log(`Kategori : ${pengeluaran.Jenis}`);
+    console.log(`Jumlah   : ${formatRupiah(pengeluaran.Jml)}`);
+
+    console.log("\nTekan Enter jika tidak ingin mengubah suatu kolom.");
+
+    // Meminta perubahan nama.
+    const namaBaru: string = readlineSync.question(
+        `Nama baru [${pengeluaran.Nama}]: `
+    );
+
+    if (namaBaru.trim() !== "") {
+        if (namaBaru.trim().length > 0) {
+            if (namaBaru.trim() !== pengeluaran.Nama) {
+                pengeluaran.Nama = namaBaru.trim();
+            }
+        }
+    }
+
+    // Meminta perubahan kategori.
+    const jenisBaru: string = readlineSync.question(
+        `Kategori baru [${pengeluaran.Jenis}]: `
+    );
+
+    if (jenisBaru.trim() !== "") {
+        if (jenisBaru.trim().length > 0) {
+            if (jenisBaru.trim() !== pengeluaran.Jenis) {
+                pengeluaran.Jenis = jenisBaru.trim();
+            }
+        }
+    }
+
+    // Meminta perubahan jumlah.
+    const jumlahBaru: string = readlineSync.question(
+        `Jumlah baru [${pengeluaran.Jml}]: Rp`
+    );
+
+    if (jumlahBaru.trim() !== "") {
+        if (validasiJumlah(jumlahBaru)) {
+            if (Number(jumlahBaru) !== pengeluaran.Jml) {
+                pengeluaran.Jml = Number(jumlahBaru);
+            }
+        } else {
+            console.log("Jumlah tidak valid. Nilai lama tetap digunakan.");
+        }
+    }
+
+    console.log("\nData pengeluaran berhasil diperbarui!");
 }
