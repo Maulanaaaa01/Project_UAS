@@ -67,11 +67,9 @@ function main(): void {
         }
     }
 }
-// Fitur Create
 
-// ==================================================
+
 // 2. FUNGSI VALIDASI
-// ==================================================
 
 // Memeriksa apakah jumlah pengeluaran merupakan angka positif yang valid.
 function validasiJumlah(input: string): boolean {
@@ -133,7 +131,81 @@ function mintaJumlah(pesan: string): number {
     return Number(input);
 }
 
-// Menambahkan dat pengeluaran baru  ke dalam array.
+
+// 3. FUNGSI PENCARIAN DATA
+
+// Mencari satu data pengeluaran berdasarkan ID
+function cariByID(id: number): Pengeluaran | undefined {
+    return daftarPengeluaran.find(
+        (pengeluaran) => pengeluaran.ID === id
+    );
+}
+
+// Mencari data berdasarkan kata kunci dan kategori
+// kata kunci dapat ditemukan pada nama maupun jenis pengeluaran
+// kategori kosong berarti pengguna tidak menerapkam filter kategori
+function caripengeluaran(
+    keywoard: string,
+    kategori: string
+): Pengeluaran[] {
+    const hasil:Pengeluaran[] = daftarPengeluaran.filter((pengeluaran) => {
+        const namaCocok: boolean = pengeluaran.Nama
+            .toLowerCase()
+            .includes(keywoard.toLowerCase());
+        
+        const jenisCocok: boolean = pengeluaran.Jenis
+            .toLowerCase()
+            .includes(keywoard.toLowerCase());
+
+        const kategoriCocok: boolean =
+            kategori.trim() === "" ||
+            pengeluaran.Jenis.toLowerCase() === kategori.toLowerCase();
+        
+        return (namaCocok || jenisCocok) && kategoriCocok;
+
+    });
+
+    return hasil;
+}
+// 4. FUNGSI PERHITUNGAN
+
+//Menghitung total pengeluaran menggunakan perulanggan for.
+
+function hitungTotal(data: Pengeluaran[]): number {
+    // Menyiapkan variabel untuk menampung total.
+    let total: number = 0;
+
+    // Mengambil setiapdata pengeluaran dari array.
+    for (const pengeluaran of data) {
+        total+=pengeluaran.Jml;
+    } 
+    
+    //mengambil hasil perhitungan
+    return total;
+}
+
+
+// Menghitung rata rata pengeluaran.
+function hitungRataRata(data: Pengeluaran[]): number {
+    if (data.length === 0) {
+        return 0;
+    }
+    
+    let rataRata: number = hitungTotal(data);
+    
+    rataRata /= data.length;
+
+    return rataRata;
+}  
+
+
+// Mengubah angka menjadi format mata uang rupiah.
+function formatRupiah(angka: number): string {
+    return "Rp" + angka.toLocaleString("id-ID");
+}
+
+// Fitur Create
+// Menambahkan data pengeluaran baru  ke dalam array.
 function tambahPengeluaran(): void {
     console.log("\n===== TAMBAH PENGELUARAN =====");
 
@@ -164,4 +236,35 @@ function tambahPengeluaran(): void {
 
     console.log("\nPengeluaran berhasil ditambahkan!");
     console.log(`ID Pengeluaran : ${idBaru}`);
+}
+
+
+function detailPengeluaran(): void {
+    console.log("\n===== DETAIL PENGELUARAN =====");
+
+    if (daftarPengeluaran.length === 0) {
+        console.log("Belum ada data pengeluaran!");
+        return;
+    }
+
+    const inputID: string = readlineSync.question("Masukkan ID: ");
+
+    if (!validasiID(inputID)) {
+        console.log("ID tidak valid!");
+        return;
+    }
+
+    const pengeluaran: Pengeluaran | undefined =
+        cariByID(Number(inputID));
+
+    if (pengeluaran === undefined) {
+        console.log("Data dengan ID tersebut tidak ditemukan!");
+        return;
+    }
+
+    console.log("\nData pengeluaran ditemukan!");
+    console.log(`ID       : ${pengeluaran.ID}`);
+    console.log(`Nama     : ${pengeluaran.Nama}`);
+    console.log(`Kategori : ${pengeluaran.Jenis}`);
+    console.log(`Jumlah   : ${formatRupiah(pengeluaran.Jml)}`);
 }
