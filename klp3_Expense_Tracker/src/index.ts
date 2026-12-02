@@ -237,3 +237,34 @@ function tambahPengeluaran(): void {
     console.log("\nPengeluaran berhasil ditambahkan!");
     console.log(`ID Pengeluaran : ${idBaru}`);
 }
+
+
+function detailPengeluaran(): void {
+    console.log("\n===== DETAIL PENGELUARAN =====");
+
+    if (daftarPengeluaran.length === 0) {
+        console.log("Belum ada data pengeluaran!");
+        return;
+    }
+
+    const inputID: string = readlineSync.question("Masukkan ID: ");
+
+    if (!validasiID(inputID)) {
+        console.log("ID tidak valid!");
+        return;
+    }
+
+    const pengeluaran: Pengeluaran | undefined =
+        cariByID(Number(inputID));
+
+    if (pengeluaran === undefined) {
+        console.log("Data dengan ID tersebut tidak ditemukan!");
+        return;
+    }
+
+    console.log("\nData pengeluaran ditemukan!");
+    console.log(`ID       : ${pengeluaran.ID}`);
+    console.log(`Nama     : ${pengeluaran.Nama}`);
+    console.log(`Kategori : ${pengeluaran.Jenis}`);
+    console.log(`Jumlah   : ${formatRupiah(pengeluaran.Jml)}`);
+}
