@@ -378,3 +378,66 @@ function ubahPengeluaran(): void {
 
     console.log("\nData pengeluaran berhasil diperbarui!");
 }
+
+// 8. FITUR DELETE
+
+// Menghapus data berdasarkan ID dengan konfirmasi pengguna.
+
+function hapusPengeluaran(): void {
+    console.log("\n===== HAPUS PENGELUARAN =====");
+
+    // Memeriksa apakah data pengeluaran kosong.
+    if (daftarPengeluaran.length === 0) {
+        console.log("Belum ada data pengeluaran!");
+        return;
+    }
+
+    // Menampilkan seluruh data pengeluaran.
+    lihatPengeluaran();
+
+    // Meminta ID pengeluaran yang ingin dihapus.
+    const inputID: string = readlineSync.question(
+        "\nMasukkan ID yang ingin dihapus: "
+    );
+
+    // Memvalidasi input ID.
+    if (!validasiID(inputID)) {
+        console.log("ID tidak valid!");
+        return;
+    }
+
+    // Mencari posisi data berdasarkan ID.
+    const index: number = daftarPengeluaran.findIndex(
+        (pengeluaran) => pengeluaran.ID === Number(inputID)
+    );
+
+    // Memeriksa apakah data ditemukan.
+    if (index === -1) {
+        console.log("Data dengan ID tersebut tidak ditemukan!");
+        return;
+    }
+
+    // Mengambil data yang akan dihapus.
+    const data = daftarPengeluaran[index];
+
+    // Memastikan data tersedia sebelum mengakses propertinya.
+    if (!data) {
+        console.log("Data tidak ditemukan!");
+        return;
+    }
+
+    // Meminta konfirmasi sebelum menghapus data.
+    const konfirmasi: string = readlineSync.question(
+        `Yakin ingin menghapus ${data.Nama}? (Y/N): `
+    );
+
+    // Memproses pilihan konfirmasi.
+    if (konfirmasi.toLowerCase() === "y") {
+        daftarPengeluaran.splice(index, 1);
+        console.log("Data berhasil dihapus!");
+    } else if (konfirmasi.toLowerCase() === "n") {
+        console.log("Penghapusan dibatalkan.");
+    } else {
+        console.log("Pilihan konfirmasi tidak valid. Data tidak dihapus.");
+    }
+}
