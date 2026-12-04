@@ -47,19 +47,19 @@ function main(): void {
                 lihatPengeluaran();                 
                 break;
             case 3:
-                ubahPengeluaran();                              
+                detailPengeluaran();                              
                 break;
             case 4:               
-                console.log("Hapus Pengeluaran")                                 
+                ubahPengeluaran();                                
                 break;
             case 5:
-                console.log("Total Pengeluaran")                                     
+                hapusPengeluaran();                                 
                 break;
             case 6:
-                console.log("Filter Pengeluaran")                                     
+                filterPengeluaran();
                 break;
             case 7:
-                console.log("Ringkasan Pengeluaran")                                     
+                console.log("RINGKASAN PENGELUARAN");
                 break;
             case 8:
                 console.log("Terima kasih telah menggunakan Expense Tracker!");
@@ -440,4 +440,47 @@ function hapusPengeluaran(): void {
     } else {
         console.log("Pilihan konfirmasi tidak valid. Data tidak dihapus.");
     }
+}
+
+// 9. FITUR SEARCH
+
+// Mencari data berdasarkan kata kunci dan filter kategori.
+function filterPengeluaran(): void {
+    console.log("\n===== CARI PENGELUARAN =====");
+
+    if (daftarPengeluaran.length === 0) {
+        console.log("Belum ada data pengeluaran!");
+        return;
+    }
+
+    const keyword: string = readlineSync.question(
+        "Masukkan kata kunci nama/kategori: "
+    );
+
+    const kategori: string = readlineSync.question(
+        "Filter kategori (kosongkan jika semua): "
+    );
+
+    // Memanggil fungsi pencarian.
+    const hasil: Pengeluaran[] = caripengeluaran(keyword, kategori);
+
+    // Menampilkan jumlah hasil pencarian.
+    console.log(`\nJumlah hasil ditemukan: ${hasil.length}`);
+
+    if (hasil.length === 0) {
+        console.log("Data pengeluaran tidak ditemukan!");
+        return;
+    }
+
+    console.log("\n===== HASIL PENCARIAN =====");
+
+    for (const pengeluaran of hasil) {
+        console.log("--------------------------------");
+        console.log(`ID       : ${pengeluaran.ID}`);
+        console.log(`Nama     : ${pengeluaran.Nama}`);
+        console.log(`Kategori : ${pengeluaran.Jenis}`);
+        console.log(`Jumlah   : ${formatRupiah(pengeluaran.Jml)}`);
+    }
+
+    console.log("--------------------------------");
 }
