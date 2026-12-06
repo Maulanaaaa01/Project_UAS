@@ -20,14 +20,16 @@ let daftarPengeluaran: Pengeluaran[] = [
 
 // MENU UTAMA
 function main(): void {
+    let berjalan: boolean = true;
+
     while (true) {
         console.log("\n========== EXPENSE TRACKER ==========");
         console.log("1. Tambah pengeluaran");
-        console.log("2. Lihat pengeluaran");
-        console.log("3. Ubah pengeluaran");
-        console.log("4. Hapus pengeluaran");
-        console.log("5. Total pengeluaran");
-        console.log("6. Filter kategori");
+        console.log("2. Lihat Semua pengeluaran");
+        console.log("3. Detail pengeluaran");
+        console.log("4. Ubah pengeluaran");
+        console.log("5. Hapus pengeluaran");
+        console.log("6. Cari Pengeluaran");
         console.log("7. Ringkasan pengeluaran");
         console.log("8. Keluar");
         console.log("=====================================");
@@ -59,15 +61,18 @@ function main(): void {
                 filterPengeluaran();
                 break;
             case 7:
-                console.log("RINGKASAN PENGELUARAN");
+                ringkasanPengeluaran()
                 break;
             case 8:
+                berjalan = false;
                 console.log("Terima kasih telah menggunakan Expense Tracker!");
                 return;
+            default:
+                console.log("Menu tidak tersedia!");
+                break;
         }
     }
 }
-
 
 // 2. FUNGSI VALIDASI
 
@@ -484,3 +489,95 @@ function filterPengeluaran(): void {
 
     console.log("--------------------------------");
 }
+
+// 10. FITUR RINGKASAN
+
+// Menampilkan total, rata-rata, dan persentase setiap kategori.
+
+function ringkasanPengeluaran(): void {
+    console.log("\n===== RINGKASAN PENGELUARAN =====");
+
+    // Memeriksa apakah data pengeluaran kosong.
+    if (daftarPengeluaran.length === 0) {
+        console.log("Belum ada data pengeluaran!");
+        return;
+    }
+
+    // Menghitung total dan rata-rata pengeluaran.
+    const total: number = hitungTotal(daftarPengeluaran);
+    const rataRata: number = hitungRataRata(daftarPengeluaran);
+
+    console.log(`Jumlah transaksi : ${daftarPengeluaran.length}`);
+    console.log(`Total pengeluaran: ${formatRupiah(total)}`);
+    console.log(`Rata-rata        : ${formatRupiah(rataRata)}`);
+
+    // Mengelompokkan jumlah pengeluaran berdasarkan kategori.
+    const ringkasan: Record<string, number> = {};
+
+    for (const pengeluaran of daftarPengeluaran) {
+        // Mengambil nilai kategori sebelumnya atau 0 jika belum ada.
+        ringkasan[pengeluaran.Jenis] =
+            (ringkasan[pengeluaran.Jenis] ?? 0) + pengeluaran.Jml;
+    }
+
+    console.log("\n===== PENGELUARAN PER KATEGORI =====");
+
+    // Menampilkan ringkasan setiap kategori.
+    for (const kategori in ringkasan) {
+        const jumlahKategori: number = ringkasan[kategori] ?? 0;
+
+        // Menghitung persentase kategori terhadap total.
+        let persentase: number = jumlahKategori;
+        persentase *= 100;
+        persentase /= total;
+
+        // Menghitung selisih terhadap rata-rata.
+        const selisih: number = jumlahKategori - rataRata;
+
+        console.log(`\nKategori  : ${kategori}`);
+        console.log(`Jumlah    : ${formatRupiah(jumlahKategori)}`);
+        console.log(`Persentase: ${persentase.toFixed(2)}%`);
+
+        if (selisih > 0) {
+            console.log(
+                `Di atas rata-rata sebesar ${formatRupiah(selisih)}`
+            );
+        } else if (selisih < 0) {
+            console.log(
+                `Di bawah rata-rata sebesar ${formatRupiah(Math.abs(selisih))}`
+            );
+        } else {
+            console.log("Sama dengan rata-rata pengeluaran.");
+        }
+    }
+
+    // Meminta anggaran untuk dibandingkan dengan total pengeluaran.
+    const inputAnggaran: string = readlineSync.question(
+        "\nMasukkan anggaran untuk dibandingkan: Rp"
+    );
+
+    const anggaran: number = Number(inputAnggaran);
+
+    // Memvalidasi input anggaran.
+    if (!Number.isFinite(anggaran) || anggaran < 0 || inputAnggaran.trim() === "") {
+        console.log("Anggaran harus berupa angka dan tidak boleh negatif!");
+        return;
+    }
+
+    // Menghitung sisa anggaran.
+    let sisaAnggaran: number = anggaran;
+    sisaAnggaran -= total;
+
+    if (sisaAnggaran > 0) {
+        console.log(`Sisa anggaran: ${formatRupiah(sisaAnggaran)}`);
+    } else if (sisaAnggaran < 0) {
+        console.log(
+            `Anggaran terlampaui sebesar ${formatRupiah(Math.abs(sisaAnggaran))}`
+        );
+    } else {
+        console.log("Anggaran telah digunakan seluruhnya.");
+    }
+}
+
+// Menjalankan Program
+main()
